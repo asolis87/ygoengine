@@ -10,10 +10,15 @@ file(GLOB OCGCORE_SOURCES
     "${CMAKE_SOURCE_DIR}/../core/*.c"
 )
 
-# Lua 5.3 sources (bundled with ygopro-core)
+# Lua sources (bundled with ygopro-core)
+# Exclude onelua.c (unity build file that #includes all other .c files)
+# and lua.c (standalone interpreter main — not needed for embedded use)
 file(GLOB LUA_SOURCES
     "${CMAKE_SOURCE_DIR}/../core/lua/src/*.c"
 )
+list(FILTER LUA_SOURCES EXCLUDE REGEX "onelua\\.c$")
+list(FILTER LUA_SOURCES EXCLUDE REGEX "lua\\.c$")
+list(FILTER LUA_SOURCES EXCLUDE REGEX "ltests\\.c$")
 
 # Compile Lua as C++ to avoid longjmp/exception UB
 set_source_files_properties(${LUA_SOURCES} PROPERTIES LANGUAGE CXX)
@@ -45,28 +50,28 @@ if(EMSCRIPTEN)
 
     target_link_options(ocgcore PRIVATE
         # Module type
-        "-s" "MODULARIZE=1"
-        "-s" "EXPORT_NAME='createOcgCoreModule'"
+        "-sMODULARIZE=1"
+        "-sEXPORT_NAME=createOcgCoreModule"
 
         # Exported C functions
-        "-s" "EXPORTED_FUNCTIONS=[${EXPORTED_FUNCS_STR}]"
+        "-sEXPORTED_FUNCTIONS=[${EXPORTED_FUNCS_STR}]"
 
         # Exported runtime methods for callback bridging
-        "-s" "EXPORTED_RUNTIME_METHODS=['ccall','cwrap','addFunction','removeFunction','UTF8ToString','stringToUTF8','lengthBytesUTF8']"
+        "-sEXPORTED_RUNTIME_METHODS=ccall,cwrap,addFunction,removeFunction,UTF8ToString,stringToUTF8,lengthBytesUTF8"
 
         # Allow dynamic function table growth (for addFunction callbacks)
-        "-s" "ALLOW_TABLE_GROWTH=1"
+        "-sALLOW_TABLE_GROWTH=1"
 
         # Memory
-        "-s" "ALLOW_MEMORY_GROWTH=1"
-        "-s" "INITIAL_MEMORY=67108864"  # 64MB initial
+        "-sALLOW_MEMORY_GROWTH=1"
+        "-sINITIAL_MEMORY=67108864"
 
         # Asyncify for blocking ScriptReader callback
-        "-s" "ASYNCIFY=1"
-        "-s" "ASYNCIFY_STACK_SIZE=65536"
+        "-sASYNCIFY=1"
+        "-sASYNCIFY_STACK_SIZE=65536"
 
         # Output
-        "--no-entry"  # No main() function
+        "--no-entry"
     )
 
     # Optimization
