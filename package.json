@@ -1,0 +1,17 @@
+{
+  "name": "ygoengine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Yu-Gi-Oh! duel engine — YGOCore compiled to WebAssembly with TypeScript bindings",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "clean": "pnpm -r clean"
+  },
+  "engines": {
+    "node": ">=18",
+    "pnpm": ">=9"
+  }
+}

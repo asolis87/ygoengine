@@ -1,0 +1,24 @@
+node_modules/
+dist/
+*.tgz
+
+# WASM build output
+wasm/dist/
+
+# Native build output  
+server/build/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Environment
+.env
+.env.local
+
+# duelist-pg-app is a separate repo cloned here for dev convenience
+duelist-pg-app/
